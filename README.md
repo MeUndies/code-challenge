@@ -1,4 +1,4 @@
-# Shopify Product Explorer Code Challenge
+# Shopify Product Search Code Challenge
 
 ## Overview
 
