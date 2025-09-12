@@ -9,6 +9,8 @@ Build a simple Next.js (App Router) web app that allows users to:
 3. Render list of tiles that show product details (title, image, price) in a responsive grid styled with Tailwind CSS.
 
 ## Requirements
+To get started, you'll need a Shopify development store with some products. You can create a dev store via the Partners dashboard,
+and fill the store with dummy products using the Shopify CLI.
 
 - Use Next.js (App Router) with React and TypeScript.
 - Use Tailwind CSS for styling.
@@ -33,24 +35,7 @@ Build a simple Next.js (App Router) web app that allows users to:
 3. Start the dev server: `yarn dev`.
 4. Open [http://localhost:3000](http://localhost:3000).
 
-## Submission
-
-- Fork this repo
-- Push your code to a feature branch
-- Make a PR against this parent repo
-
----
-
-## Shopify API Docs
-
-- [Storefront API](https://shopify.dev/docs/api/storefront)
-- [How to get a Storefront API token](https://shopify.dev/docs/api/storefront#authentication)
-
----
-
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
-
-## Getting Started
+### Getting Started
 
 First, run the development server:
 
@@ -70,17 +55,15 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
-## Learn More
+## Submission
 
-To learn more about Next.js, take a look at the following resources:
+- Fork this repo
+- Push your code to a feature branch
+- Make a PR against this parent repo
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Shopify API Docs
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [Storefront API](https://shopify.dev/docs/api/storefront)
+- [How to get a Storefront API token](https://shopify.dev/docs/api/storefront#authentication)
