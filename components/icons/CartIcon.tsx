@@ -2,9 +2,10 @@ interface CartIconProps {
   className?: string;
 }
 
-export default function CartIcon({ className = "w-6 h-6" }: CartIconProps) {
+export default function CartIcon({ className }: CartIconProps) {
   return (
     <svg
+      className={className}
       style={{ height: '30px', width: 'auto' }}
       fill="none"
       stroke="black"

@@ -1,20 +1,19 @@
 import Image from 'next/image';
+import { ShopifyProduct } from '@/types/shopify';
 
 interface ProductCardProps {
-  title: string;
-  price: string;
-  image: string;
-  imageAlt?: string;
+  product: ShopifyProduct;
   onClick?: () => void;
 }
 
 export default function ProductCard({
-  title,
-  price,
-  image,
-  imageAlt = title,
+  product,
   onClick
 }: ProductCardProps) {
+  const image = product.featuredImage?.url || '/placeholder-image.jpg';
+  const imageAlt = product.featuredImage?.altText || product.title;
+  const price = `$${product.priceRange.minVariantPrice.amount}`;
+
   return (
     <div
       className="group cursor-pointer bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow duration-200"
@@ -32,7 +31,7 @@ export default function ProductCard({
 
       <div className="p-4">
         <h3 className="text-sm font-medium text-gray-900 line-clamp-2 mb-2">
-          {title}
+          {product.title}
         </h3>
         <p className="text-lg font-semibold text-gray-900">
           {price}

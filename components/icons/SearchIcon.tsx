@@ -2,11 +2,11 @@ interface SearchIconProps {
   className?: string;
 }
 
-export default function SearchIcon({ className = "w-6 h-6" }: SearchIconProps) {
+export default function SearchIcon({ className }: SearchIconProps) {
   return (
     <svg
-      style={{ height: '30px', width: 'auto' }}
       className={className}
+      style={{ height: '30px', width: 'auto' }}
       fill="none"
       stroke="black"
       viewBox="0 0 24 24"

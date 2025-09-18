@@ -1,0 +1,40 @@
+import { useState, useCallback } from 'react';
+import { useDebounce } from './useDebounce';
+
+export interface UseSearchReturn {
+  query: string;
+  debouncedQuery: string;
+  setQuery: (query: string) => void;
+  clearSearch: () => void;
+  isSearching: boolean;
+  searchHistory: string[];
+  addToHistory: (query: string) => void;
+}
+
+export function useSearch(debounceDelay: number = 300): UseSearchReturn {
+  const [query, setQuery] = useState('');
+  const [searchHistory, setSearchHistory] = useState<string[]>([]);
+  const debouncedQuery = useDebounce(query, debounceDelay);
+
+  const clearSearch = useCallback(() => {
+    setQuery('');
+  }, []);
+
+  const addToHistory = useCallback((searchQuery: string) => {
+    if (searchQuery.trim() && !searchHistory.includes(searchQuery.trim())) {
+      setSearchHistory(prev => [searchQuery.trim(), ...prev.slice(0, 4)]); // Keep last 5 searches
+    }
+  }, [searchHistory]);
+
+  const isSearching = query.length > 0;
+
+  return {
+    query,
+    debouncedQuery,
+    setQuery,
+    clearSearch,
+    isSearching,
+    searchHistory,
+    addToHistory,
+  };
+}
