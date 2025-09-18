@@ -1,4 +1,4 @@
-@import "tailwindcss/preflight";
+@import "tailwindcss"; /* judgmentally pull in full tailwind package */
 
 :root {
   --background: #ffffff;
@@ -8,20 +8,17 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-primaryA: #d23f5a;
+  --color-primaryB: #a5b15e;
+  --color-secondaryA: #9c6d26;
+  --color-secondaryB: #e4d8c1;
+  --color-secondaryC: #fffbf1;
+  --color-secondaryD: #d4bea5;
+  --color-tertiaryA: #d9ff6e;
+  --color-tertiaryB: #fefefe;
+  --color-tertiaryC: #cbf;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-}
-
-@tailwind utilities;

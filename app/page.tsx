@@ -18,7 +18,7 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       <Header />
 
       <main>
@@ -35,10 +35,7 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Search Results */}
-        <section>
-
-        </section>
+        {/* Search Results Here */}
       </main>
     </div>
   );
