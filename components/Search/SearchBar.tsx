@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import SearchIcon from '../icons/SearchIcon';
 
 interface SearchBarProps {
   value: string;
@@ -15,7 +16,7 @@ export default function SearchBar({
   value,
   onChange,
   onClear,
-  placeholder = "Search products...",
+  placeholder = "Let's find you something...",
   searchHistory = [],
   onSelectFromHistory
 }: SearchBarProps) {
@@ -58,47 +59,32 @@ export default function SearchBar({
   return (
     <div className="w-full max-w-2xl mx-auto relative search-container">
       <form onSubmit={handleSubmit} className="relative">
-        <div className="relative">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <svg
-              className="h-5 w-5 text-gray-400"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-              />
-            </svg>
-          </div>
+        <div className="relative flex items-center bg-white rounded-full border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200">
           <input
             type="text"
             value={value}
             onChange={handleChange}
             onFocus={() => searchHistory.length > 0 && setShowHistory(true)}
-            className="block w-full pl-10 pr-24 py-3 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 text-gray-900"
+            className="flex-1 px-6 py-4 bg-transparent border-0 rounded-full text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-0 text-lg"
             placeholder={placeholder}
           />
-          <div className="absolute inset-y-0 right-0 flex items-center">
+          <div className="flex items-center pr-2">
             {value && (
               <button
                 type="button"
                 onClick={handleClear}
-                className="text-gray-400 hover:text-gray-600 px-2"
+                className="text-gray-400 hover:text-gray-600 p-2 mr-2 rounded-full hover:bg-gray-100 transition-colors duration-200"
               >
-                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
             )}
             <button
               type="submit"
-              className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-r-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+              className="inline-flex items-center justify-center w-12 h-12 bg-secondaryB hover:bg-gray-800 text-white rounded-full focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition-colors duration-200"
             >
-              Search
+              <SearchIcon className="h-6 w-6" />
             </button>
           </div>
         </div>

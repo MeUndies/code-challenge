@@ -25,6 +25,7 @@ export default function Home() {
     loadPreviousPage,
     refreshProducts,
     totalProducts,
+    currentPage,
   } = useProducts(debouncedQuery || undefined);
 
   // Add search query to history when user performs a search
@@ -119,6 +120,7 @@ export default function Home() {
               onPreviousPage={loadPreviousPage}
               loading={loading}
               totalResults={totalProducts}
+              currentPage={currentPage}
             />
           )}
         </div>

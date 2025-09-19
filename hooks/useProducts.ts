@@ -17,6 +17,7 @@ export interface UseProductsReturn {
   loadPreviousPage: () => void;
   refreshProducts: () => void;
   totalProducts: number;
+  currentPage: number;
 }
 
 interface PaginationState {
@@ -35,6 +36,7 @@ export function useProducts(searchQuery?: string): UseProductsReturn {
   const [error, setError] = useState<string | null>(null);
   const [pageInfo, setPageInfo] = useState<PageInfo | null>(null);
   const [totalProducts, setTotalProducts] = useState(0);
+  const [currentPage, setCurrentPage] = useState(1);
   const [paginationState, setPaginationState] = useState<PaginationState>({
     first: 20,
   });
@@ -84,6 +86,7 @@ export function useProducts(searchQuery?: string): UseProductsReturn {
   const loadNextPage = useCallback(() => {
     if (pageInfo?.hasNextPage && pageInfo.endCursor && !loading) {
       console.log('loadNextPage', { pageInfo })
+      setCurrentPage(prev => prev + 1);
       setPaginationState({
         first: 20,
         after: pageInfo.endCursor,
@@ -94,6 +97,7 @@ export function useProducts(searchQuery?: string): UseProductsReturn {
   const loadPreviousPage = useCallback(() => {
     console.log('loadPreviousPage', { pageInfo })
     if (pageInfo?.hasPreviousPage && pageInfo.startCursor && !loading) {
+      setCurrentPage(prev => Math.max(1, prev - 1));
       setPaginationState({
         last: 20,
         before: pageInfo.startCursor,
@@ -102,6 +106,7 @@ export function useProducts(searchQuery?: string): UseProductsReturn {
   }, [pageInfo, loading]);
 
   const refreshProducts = useCallback(() => {
+    setCurrentPage(1);
     setPaginationState({
       first: 20,
     });
@@ -110,6 +115,7 @@ export function useProducts(searchQuery?: string): UseProductsReturn {
   // Reset pagination when search query changes
   useEffect(() => {
     if (previousSearchQuery.current !== searchQuery) {
+      setCurrentPage(1);
       setPaginationState({
         first: 20,
       });
@@ -131,5 +137,6 @@ export function useProducts(searchQuery?: string): UseProductsReturn {
     loadPreviousPage,
     refreshProducts,
     totalProducts,
+    currentPage,
   };
 }
