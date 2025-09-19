@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import { ShopifyProduct } from '@/types/shopify';
+import { formatPriceRange } from '@/lib/currency';
 
 interface ProductCardProps {
   product: ShopifyProduct;
@@ -12,7 +13,11 @@ export default function ProductCard({
 }: ProductCardProps) {
   const image = product.featuredImage?.url || '/placeholder-image.jpg';
   const imageAlt = product.featuredImage?.altText || product.title;
-  const price = `$${product.priceRange.minVariantPrice.amount}`;
+  const price = formatPriceRange(
+    product.priceRange.minVariantPrice.amount,
+    product.priceRange.maxVariantPrice.amount,
+    product.priceRange.minVariantPrice.currencyCode
+  );
 
   return (
     <div

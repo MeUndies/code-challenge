@@ -1,5 +1,9 @@
+'use client';
+
+import { useState } from 'react';
 import { ShopifyProduct } from '@/types/shopify';
 import { ProductCard } from '@/components';
+import ProductModal from '@/components/ProductModal/ProductModal';
 interface ProductGridProps {
   products: ShopifyProduct[];
   isLoading?: boolean;
@@ -19,6 +23,18 @@ export default function ProductGrid({
   error,
   onRetry
 }: ProductGridProps) {
+  const [selectedProduct, setSelectedProduct] = useState<ShopifyProduct | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const handleProductClick = (product: ShopifyProduct) => {
+    setSelectedProduct(product);
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setSelectedProduct(null);
+  };
   // Error state
   if (error) {
     return (
@@ -113,9 +129,19 @@ export default function ProductGrid({
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
         {products.map((product: ShopifyProduct) => (
-          <ProductCard key={product.id} product={product} />
+          <ProductCard
+            key={product.id}
+            product={product}
+            onClick={() => handleProductClick(product)}
+          />
         ))}
       </div>
+
+      <ProductModal
+        product={selectedProduct}
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+      />
     </div>
   );
 }
