@@ -38,7 +38,13 @@ export async function shopifyFetch<T>({
   const data = await response.json();
 
   if (data.errors) {
+    console.error('Shopify GraphQL errors:', JSON.stringify(data.errors, null, 2));
     throw new Error(`GraphQL errors: ${JSON.stringify(data.errors)}`);
+  }
+
+  if (!data.data) {
+    console.error('No data returned from Shopify:', data);
+    throw new Error('No data returned from Shopify API');
   }
 
   return data.data;

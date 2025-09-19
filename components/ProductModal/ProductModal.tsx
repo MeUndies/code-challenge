@@ -44,15 +44,18 @@ export default function ProductModal({ product, isOpen, onClose }: ProductModalP
 
   if (!isOpen || !product) return null;
 
-  const images = product.images.edges.map(edge => edge.node);
+  const images = product.images?.edges?.map(edge => edge.node) || [];
   const currentImage = images[selectedImageIndex] || product.featuredImage;
-  const price = formatPriceRange(
-    product.priceRange.minVariantPrice.amount,
-    product.priceRange.maxVariantPrice.amount,
-    product.priceRange.minVariantPrice.currencyCode
-  );
+  const price = product.priceRange?.minVariantPrice?.amount && product.priceRange?.maxVariantPrice?.amount
+    ? formatPriceRange(
+        product.priceRange.minVariantPrice.amount,
+        product.priceRange.maxVariantPrice.amount,
+        product.priceRange.minVariantPrice.currencyCode
+      )
+    : 'Price unavailable';
 
-  const compareAtPrice = product.compareAtPriceRange && (
+  const compareAtPrice = product.compareAtPriceRange?.minVariantPrice &&
+    product.priceRange?.minVariantPrice && (
     parseFloat(product.compareAtPriceRange.minVariantPrice.amount) >
     parseFloat(product.priceRange.minVariantPrice.amount)
   ) ? formatPrice(
@@ -156,7 +159,7 @@ export default function ProductModal({ product, isOpen, onClose }: ProductModalP
               </div>
             )}
 
-            {product.variants.edges.length > 1 && (
+            {product.variants?.edges && product.variants.edges.length > 1 && (
               <div>
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">Variants</h3>
                 <div className="space-y-2">
@@ -188,7 +191,7 @@ export default function ProductModal({ product, isOpen, onClose }: ProductModalP
               </div>
             )}
 
-            {product.tags.length > 0 && (
+            {product.tags && product.tags.length > 0 && (
               <div>
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">Tags</h3>
                 <div className="flex flex-wrap gap-2">

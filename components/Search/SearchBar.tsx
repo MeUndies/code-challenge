@@ -34,8 +34,11 @@ export default function SearchBar({
   };
 
   const handleClear = () => {
-    onChange('');
-    onClear?.();
+    if (onClear) {
+      onClear();
+    } else {
+      onChange('');
+    }
     setShowHistory(false);
   };
 
@@ -59,34 +62,46 @@ export default function SearchBar({
   return (
     <div className="w-full max-w-2xl mx-auto relative search-container">
       <form onSubmit={handleSubmit} className="relative">
-        <div className="relative flex items-center bg-white rounded-full border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200">
+        <div className="flex items-stretch h-14 min-h-0 bg-white rounded-full overflow-hidden
+                  border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200">
+          {/* input */}
           <input
             type="text"
             value={value}
             onChange={handleChange}
             onFocus={() => searchHistory.length > 0 && setShowHistory(true)}
-            className="flex-1 px-6 py-4 bg-transparent border-0 rounded-full text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-0 text-lg"
+            className="flex-1 px-6 py-4 bg-transparent border-0 outline-none appearance-none
+                 text-gray-900 placeholder-gray-400 text-lg leading-none"
             placeholder={placeholder}
           />
-          <div className="flex items-center pr-2">
-            {value && (
-              <button
-                type="button"
-                onClick={handleClear}
-                className="text-gray-400 hover:text-gray-600 p-2 mr-2 rounded-full hover:bg-gray-100 transition-colors duration-200"
-              >
-                <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            )}
+
+          {/* clear */}
+          {value && (
             <button
-              type="submit"
-              className="inline-flex items-center justify-center w-12 h-12 bg-secondaryB hover:bg-gray-800 text-white rounded-full focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition-colors duration-200"
+              type="button"
+              onClick={handleClear}
+              className="self-stretch px-3 inline-flex items-center justify-center
+                   text-gray-400 hover:text-gray-600 hover:bg-gray-100
+                   transition-colors duration-200 appearance-none"
+              aria-label="Clear search"
             >
-              <SearchIcon className="h-6 w-6" />
+              <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
             </button>
-          </div>
+          )}
+
+          {/* search */}
+          <button
+            type="submit"
+            className="self-stretch px-6 inline-flex items-center justify-center
+                 bg-secondaryB hover:bg-gray-800 text-white appearance-none
+                 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2
+                 transition-colors duration-200 rounded-r-full"
+            aria-label="Search"
+          >
+            <SearchIcon className="h-6 w-6" />
+          </button>
         </div>
       </form>
 

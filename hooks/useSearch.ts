@@ -11,8 +11,8 @@ export interface UseSearchReturn {
   addToHistory: (query: string) => void;
 }
 
-export function useSearch(debounceDelay: number = 300): UseSearchReturn {
-  const [query, setQuery] = useState('');
+export function useSearch(debounceDelay: number = 300, initialQuery: string = ''): UseSearchReturn {
+  const [query, setQuery] = useState(initialQuery);
   const [searchHistory, setSearchHistory] = useState<string[]>([]);
   const debouncedQuery = useDebounce(query, debounceDelay);
 
@@ -21,10 +21,16 @@ export function useSearch(debounceDelay: number = 300): UseSearchReturn {
   }, []);
 
   const addToHistory = useCallback((searchQuery: string) => {
-    if (searchQuery.trim() && !searchHistory.includes(searchQuery.trim())) {
-      setSearchHistory(prev => [searchQuery.trim(), ...prev.slice(0, 4)]); // Keep last 5 searches
+    if (searchQuery.trim()) {
+      setSearchHistory(prev => {
+        const trimmedQuery = searchQuery.trim();
+        if (!prev.includes(trimmedQuery)) {
+          return [trimmedQuery, ...prev.slice(0, 4)]; // Keep last 5 searches
+        }
+        return prev;
+      });
     }
-  }, [searchHistory]);
+  }, []);
 
   const isSearching = query.length > 0;
 

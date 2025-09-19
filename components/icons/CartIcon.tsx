@@ -5,6 +5,7 @@ interface CartIconProps {
 export default function CartIcon({ className }: CartIconProps) {
   return (
     <svg
+      className={className}
       focusable="false"
       style={{ marginBottom: '3px' }}
       preserveAspectRatio="xMidYMidmeet"

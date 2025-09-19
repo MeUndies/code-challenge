@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { ShopifyProduct } from '@/types/shopify';
+import { ProductSearchParams, ShopifyProduct } from '@/types/shopify';
+import { searchProducts } from '@/lib/actions';
 
 export interface PageInfo {
   hasNextPage: boolean;
@@ -30,49 +31,54 @@ interface PaginationState {
 }
 
 
-export function useProducts(searchQuery?: string): UseProductsReturn {
-  const [products, setProducts] = useState<ShopifyProduct[]>([]);
-  const [loading, setLoading] = useState(true);
+export function useProducts(
+  searchQuery?: string,
+  options?: {
+    initialProducts?: ShopifyProduct[];
+    initialPageInfo?: PageInfo | null;
+    initialPage?: number;
+  }
+): UseProductsReturn {
+  const [products, setProducts] = useState<ShopifyProduct[]>(options?.initialProducts || []);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pageInfo, setPageInfo] = useState<PageInfo | null>(null);
-  const [totalProducts, setTotalProducts] = useState(0);
-  const [currentPage, setCurrentPage] = useState(1);
+  const [pageInfo, setPageInfo] = useState<PageInfo | null>(options?.initialPageInfo || null);
+  const [totalProducts, setTotalProducts] = useState(options?.initialProducts?.length || 0);
+  const [currentPage, setCurrentPage] = useState(options?.initialPage || 1);
   const [paginationState, setPaginationState] = useState<PaginationState>({
     first: 20,
   });
   const previousSearchQuery = useRef<string | undefined>(searchQuery);
+  const hasInitialData = useRef(Boolean(options?.initialProducts?.length));
+  const searchCursors = useRef<{ after?: string }>({});
 
   const fetchProducts = useCallback(async () => {
     setLoading(true);
     setError(null);
 
     try {
-      const searchParams = new URLSearchParams();
+      const params: ProductSearchParams = {
+        query: searchQuery,
+      };
 
-      // build the params for the GET request
-      if (searchQuery) searchParams.set('query', searchQuery);
-      if (paginationState.first) searchParams.set('first', paginationState.first.toString());
-      if (paginationState.after) searchParams.set('after', paginationState.after);
-      if (paginationState.last) searchParams.set('last', paginationState.last.toString());
-      if (paginationState.before) searchParams.set('before', paginationState.before);
-      if (paginationState.sortKey) searchParams.set('sortKey', paginationState.sortKey);
-      if (paginationState.reverse !== undefined) searchParams.set('reverse', paginationState.reverse.toString());
-
-      const response = await fetch(`/api/products?${searchParams.toString()}`);
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+      if (searchQuery) {
+        params.first = paginationState.first ?? 20;
+        if (searchCursors.current.after) {
+          params.after = searchCursors.current.after;
+        }
+      } else {
+        Object.assign(params, paginationState);
       }
 
-      const data = await response.json();
-
-      if (data.error) {
-        throw new Error(data.error);
-      }
+      const data = await searchProducts(params);
 
       setProducts(data.products || []);
       setPageInfo(data.pageInfo || null);
       setTotalProducts(data.products?.length || 0);
+
+      if (searchQuery && data.pageInfo?.endCursor) {
+        searchCursors.current.after = data.pageInfo.endCursor;
+      }
     } catch (err) {
       console.error('Error fetching products:', err);
       setError(err instanceof Error ? err.message : 'Failed to fetch products');
@@ -85,48 +91,84 @@ export function useProducts(searchQuery?: string): UseProductsReturn {
 
   const loadNextPage = useCallback(() => {
     if (pageInfo?.hasNextPage && pageInfo.endCursor && !loading) {
-      console.log('loadNextPage', { pageInfo })
+      console.log('loadNextPage', { pageInfo, searchQuery })
       setCurrentPage(prev => prev + 1);
-      setPaginationState({
-        first: 20,
-        after: pageInfo.endCursor,
-      });
+
+      if (searchQuery) {
+        // For search, just update the search cursors and trigger refetch
+        searchCursors.current = { after: pageInfo.endCursor };
+        setPaginationState(prev => ({ ...prev })); // Trigger useEffect
+      } else {
+        // For regular pagination, use the normal pagination state
+        setPaginationState({
+          first: 20,
+          after: pageInfo.endCursor,
+          last: undefined,
+          before: undefined,
+        });
+      }
     }
-  }, [pageInfo, loading]);
+  }, [pageInfo, loading, searchQuery]);
 
   const loadPreviousPage = useCallback(() => {
-    console.log('loadPreviousPage', { pageInfo })
+    console.log('loadPreviousPage', { pageInfo, searchQuery })
+    // Don't allow backward pagination when searching - Shopify search doesn't support it well
+    if (searchQuery) {
+      console.log('Backward pagination disabled for search queries');
+      return;
+    }
+
     if (pageInfo?.hasPreviousPage && pageInfo.startCursor && !loading) {
       setCurrentPage(prev => Math.max(1, prev - 1));
       setPaginationState({
         last: 20,
         before: pageInfo.startCursor,
+        first: undefined,
+        after: undefined,
       });
     }
-  }, [pageInfo, loading]);
+  }, [pageInfo, loading, searchQuery]);
 
   const refreshProducts = useCallback(() => {
     setCurrentPage(1);
     setPaginationState({
       first: 20,
+      after: undefined,
+      before: undefined,
+      last: undefined,
     });
   }, []);
 
   // Reset pagination when search query changes
   useEffect(() => {
     if (previousSearchQuery.current !== searchQuery) {
-      setCurrentPage(1);
-      setPaginationState({
-        first: 20,
-      });
+      // Only reset if this isn't the initial render with initial data
+      if (!hasInitialData.current) {
+        setCurrentPage(1);
+        setPaginationState({
+          first: 20,
+          after: undefined,
+          before: undefined,
+          last: undefined,
+        });
+      };
+      searchCursors.current = {};
       previousSearchQuery.current = searchQuery;
     }
   }, [searchQuery]);
 
-  // Fetch products when pagination state changes
+  // Fetch products when search query or pagination changes
   useEffect(() => {
+    const isInitialRender = hasInitialData.current;
+
+    // Skip initial fetch if we have initial data and this is the first render
+    if (isInitialRender) {
+      hasInitialData.current = false;
+      return;
+    }
+
     fetchProducts();
-  }, [fetchProducts]);
+  }, [searchQuery, paginationState.first, paginationState.after, paginationState.before, paginationState.last, fetchProducts]);
 
   return {
     products,

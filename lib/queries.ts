@@ -10,7 +10,7 @@ export const PRODUCT_FRAGMENT = `
       width
       height
     }
-    images(first: 5) {
+    images(first: 10) {
       edges {
         node {
           url
@@ -40,7 +40,7 @@ export const PRODUCT_FRAGMENT = `
         currencyCode
       }
     }
-    variants(first: 10) {
+    variants(first: 20) {
       edges {
         node {
           id

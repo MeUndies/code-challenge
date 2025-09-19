@@ -6,6 +6,7 @@ interface PaginationProps {
   loading?: boolean;
   totalResults?: number;
   currentPage?: number;
+  isSearchResult?: boolean;
 }
 
 export default function Pagination({
@@ -16,6 +17,7 @@ export default function Pagination({
   loading = false,
   totalResults,
   currentPage = 1,
+  isSearchResult = false,
 }: PaginationProps) {
   if (!hasNextPage && !hasPreviousPage) {
     return null;
@@ -34,8 +36,8 @@ export default function Pagination({
       <nav className="isolate inline-flex -space-x-px rounded-md shadow-sm" aria-label="Pagination">
         <button
           onClick={onPreviousPage}
-          disabled={!hasPreviousPage || loading}
-          className="relative inline-flex items-center rounded-l-md px-3 py-2 text-gray-400 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0 disabled:opacity-50 disabled:cursor-not-allowed"
+          disabled={!hasPreviousPage || loading || isSearchResult}
+          className="relative inline-flex items-center cursor-pointer rounded-l-md px-3 py-2 text-gray-400 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <span className="sr-only">Previous</span>
           <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -56,7 +58,7 @@ export default function Pagination({
         <button
           onClick={onNextPage}
           disabled={!hasNextPage || loading}
-          className="relative inline-flex items-center rounded-r-md px-3 py-2 text-gray-400 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="relative inline-flex items-center cursor-pointer rounded-r-md px-3 py-2 text-gray-400 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <span className="sr-only">Next</span>
           <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">

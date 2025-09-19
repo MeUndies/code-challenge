@@ -4,9 +4,10 @@ interface SearchIconProps {
 
 export default function SearchIcon({ className }: SearchIconProps) {
   return (
-    <svg focusable="false"
-      preserveAspectRatio="xMidYMid
-    meet"
+    <svg
+      className={className}
+      focusable="false"
+      preserveAspectRatio="xMidYMid meet"
       fill="currentColor"
       width="24"
       height="24"

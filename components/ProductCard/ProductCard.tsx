@@ -1,23 +1,27 @@
 import Image from 'next/image';
+import { memo, useMemo } from 'react';
 import { ShopifyProduct } from '@/types/shopify';
-import { formatPriceRange } from '@/lib/currency';
+import { formatPrice } from '@/lib/currency';
 
 interface ProductCardProps {
   product: ShopifyProduct;
   onClick?: () => void;
 }
 
-export default function ProductCard({
+function ProductCard({
   product,
   onClick
 }: ProductCardProps) {
   const image = product.featuredImage?.url || '/placeholder-image.jpg';
   const imageAlt = product.featuredImage?.altText || product.title;
-  const price = formatPriceRange(
+
+  const price = useMemo(() => formatPrice(
     product.priceRange.minVariantPrice.amount,
-    product.priceRange.maxVariantPrice.amount,
     product.priceRange.minVariantPrice.currencyCode
-  );
+  ), [
+    product.priceRange.minVariantPrice.amount,
+    product.priceRange.minVariantPrice.currencyCode
+  ]);
 
   return (
     <div
@@ -45,3 +49,5 @@ export default function ProductCard({
     </div>
   );
 }
+
+export default memo(ProductCard);
